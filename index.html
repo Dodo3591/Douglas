@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Assistência</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #343a40; margin: 0; padding: 20px; color: white; }
+        .container { max-width: 900px; margin: 0 auto; background: #212529; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { text-align: center; color: #ffc107; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #2c3034; border-radius: 5px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #454d55; }
+        th { background-color: #495057; color: #ffc107; }
+        tr:hover { background-color: #3d434a; }
+        .btn-limpar { background-color: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+        .btn-limpar:hover { background-color: #bd2130; }
+        .sem-pedidos { text-align: center; padding: 20px; color: #aaa; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛠️ Painel de Pedidos da Assistência</h1>
+    <p>Aqui você acompanha o que seus clientes solicitaram no aplicativo.</p>
+    
+    <button class="btn-limpar" onclick="limparHistorico()">🧹 Limpar Todos os Pedidos</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Aparelho</th>
+                <th>Serviço Solicitado</th>
+                <th>Detalhes/Defeito</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaPedidos">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    function carregarPedidos() {
+        const tabela = document.getElementById('tabelaPedidos');
+        const pedidos = JSON.parse(localStorage.getItem('pedidos_assistencia')) || [];
+
+        tabela.innerHTML = "";
+
+        if (pedidos.length === 0) {
+            tabela.innerHTML = `<tr><td colspan="5" class="sem-pedidos">Nenhum pedido recebido por enquanto.</td></tr>`;
+            return;
+        }
+
+        // Mostra os pedidos do mais recente para o mais antigo
+        pedidos.reverse().forEach(pedido => {
+            const linha = document.createElement('tr');
+            linha.innerHTML = `
+                <td>${pedido.data}</td>
+                <td><strong>${pedido.nome}</strong></td>
+                <td>${pedido.aparelho}</td>
+                <td><span style="color: #ffc107">${pedido.servico}</span></td>
+                <td>${pedido.detalhes}</td>
+            `;
+            tabela.appendChild(linha);
+        });
+    }
+
+    function limparHistorico() {
+        if(confirm("Tem certeza que deseja apagar todo o histórico de pedidos do painel?")) {
+            localStorage.removeItem('pedidos_assistencia');
+            carregarPedidos();
+        }
+    }
+
+    // Executa ao abrir a página
+    window.onload = carregarPedidos;
+</script>
+
+</body>
+</html>
